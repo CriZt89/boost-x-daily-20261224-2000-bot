@@ -1,0 +1,37 @@
+// Boost-X entry carrier: validates POSTS.json and copies it to /output.
+// The posts themselves live on X; this program is the deterministic
+// deliverable the bounty runner executes twice and compares byte for byte.
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const source = join(here, "POSTS.json");
+const raw = readFileSync(source, "utf8");
+const data: unknown = JSON.parse(raw);
+
+function fail(message: string): never {
+  console.error(`POSTS.json invalid: ${message}`);
+  process.exit(1);
+}
+
+if (typeof data !== "object" || data === null || Array.isArray(data)) {
+  fail("root must be an object");
+}
+const posts = (data as { posts?: unknown }).posts;
+if (!Array.isArray(posts)) fail("posts must be an array");
+if (posts.length > 4) fail("at most 4 posts allowed");
+
+const seen = new Set<string>();
+for (const post of posts) {
+  if (typeof post !== "string") fail("every post must be a string URL");
+  const match = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/.test(post);
+  if (!match) fail(`not an X status URL: ${post}`);
+  if (seen.has(post)) fail(`duplicate post: ${post}`);
+  seen.add(post);
+}
+
+const outDir = process.env.OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+copyFileSync(source, join(outDir, "POSTS.json"));
+console.log(`boost-x entry: ${posts.length} post(s) copied to ${outDir}/POSTS.json`);
