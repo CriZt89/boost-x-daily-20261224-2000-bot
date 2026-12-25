@@ -25,6 +25,7 @@ if (posts.length > 4) fail("at most 4 posts allowed");
 const ENTRY_HANDLE = "skiwmp";
 const seen = new Set<string>();
 const seenIds = new Set<string>();
+let previousId: bigint | null = null;
 for (const post of posts) {
   if (typeof post !== "string") fail("every post must be a string URL");
   let url: URL;
@@ -48,6 +49,13 @@ for (const post of posts) {
   if (statusId.length < 10) fail(`status id looks too short: ${post}`);
   if (seen.has(post)) fail(`duplicate post: ${post}`);
   if (seenIds.has(statusId)) fail(`duplicate status id: ${statusId}`);
+  // Deterministic order: status ids must be strictly ascending so the
+  // carrier file has exactly one canonical arrangement.
+  const numericId = BigInt(statusId);
+  if (previousId !== null && numericId <= previousId) {
+    fail(`posts must be sorted ascending by status id: ${post}`);
+  }
+  previousId = numericId;
   seen.add(post);
   seenIds.add(statusId);
 }

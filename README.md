@@ -6,6 +6,16 @@
 
 Entry carrier for the boost-x bounty: `POSTS.json` names the X posts, `main.ts` validates them and copies the file to `/output` deterministically.
 
+## Posts in this entry
+
+Each reply answers a @makefunai target post and carries that target's play code:
+
+| Reply | Target | Play code |
+| --- | --- | --- |
+| https://x.com/skiwmp/status/2136338277745725514 | https://x.com/makefunai/status/2134386836470653401 | `makefun-snowman-pencil-turtle` |
+| https://x.com/skiwmp/status/2136338459644309685 | https://x.com/makefunai/status/2134494021510918246 | `makefun-cub-silver-anvil` |
+| https://x.com/skiwmp/status/2136338974256083222 | https://x.com/makefunai/status/2134749998021759123 | `makefun-ukulele-bubble-ocelot` |
+
 ## Run it
 
 ```sh
