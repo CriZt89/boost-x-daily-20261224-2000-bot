@@ -22,13 +22,34 @@ const posts = (data as { posts?: unknown }).posts;
 if (!Array.isArray(posts)) fail("posts must be an array");
 if (posts.length > 4) fail("at most 4 posts allowed");
 
+const ENTRY_HANDLE = "skiwmp";
 const seen = new Set<string>();
+const seenIds = new Set<string>();
 for (const post of posts) {
   if (typeof post !== "string") fail("every post must be a string URL");
-  const match = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/.test(post);
+  let url: URL;
+  try {
+    url = new URL(post);
+  } catch {
+    fail(`not a URL: ${post}`);
+  }
+  if (url.protocol !== "https:" || url.hostname !== "x.com") {
+    fail(`post must be an https x.com URL: ${post}`);
+  }
+  if (url.search !== "" || url.hash !== "") {
+    fail(`post URL must be clean, no query or fragment: ${post}`);
+  }
+  const match = /^\/([A-Za-z0-9_]+)\/status\/(\d+)$/.exec(url.pathname);
   if (!match) fail(`not an X status URL: ${post}`);
+  const [, handle, statusId] = match;
+  if (handle.toLowerCase() !== ENTRY_HANDLE) {
+    fail(`post must come from @${ENTRY_HANDLE}: ${post}`);
+  }
+  if (statusId.length < 10) fail(`status id looks too short: ${post}`);
   if (seen.has(post)) fail(`duplicate post: ${post}`);
+  if (seenIds.has(statusId)) fail(`duplicate status id: ${statusId}`);
   seen.add(post);
+  seenIds.add(statusId);
 }
 
 const outDir = process.env.OUTPUT_DIR ?? "/output";
