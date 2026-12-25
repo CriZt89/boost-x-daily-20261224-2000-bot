@@ -14,6 +14,7 @@ Each reply answers a @makefunai target post and carries that target's play code:
 | --- | --- | --- |
 | https://x.com/skiwmp/status/2136338277745725514 | https://x.com/makefunai/status/2134386836470653401 | `makefun-snowman-pencil-turtle` |
 | https://x.com/skiwmp/status/2136338459644309685 | https://x.com/makefunai/status/2134494021510918246 | `makefun-cub-silver-anvil` |
+| https://x.com/skiwmp/status/2136338786581938669 | https://x.com/makefunai/status/2134561356611563936 | `makefun-lemonade-snowdrop-stairs` |
 | https://x.com/skiwmp/status/2136338974256083222 | https://x.com/makefunai/status/2134749998021759123 | `makefun-ukulele-bubble-ocelot` |
 
 ## Run it
